@@ -9,6 +9,7 @@ Usage: audit.py [REPO] [--write-ledger docs/adaptive-ledger.md]
 import argparse
 import contextlib
 import io
+import os
 import plistlib
 import re
 import sys
@@ -373,6 +374,21 @@ def main():
     return report(root, args)
 
 
+def ledger_path_problem(root, target):
+    if not target.resolve().is_relative_to(root):
+        return "path is outside the repo"
+    path = target
+    while path != root and path != path.parent:
+        if path.is_symlink():
+            return "path goes through a symlink"
+        path = path.parent
+    return None
+
+
+def table_cell(text):
+    return re.sub(r"[\r\n|]+", " ", text)
+
+
 def report(root, args):
     print(f"# Adaptive audit: {root.name}\n")
 
@@ -499,16 +515,29 @@ def report(root, args):
 
     if args.write_ledger:
         target = root / args.write_ledger
+        problem = ledger_path_problem(root, target)
+        if problem:
+            print(f"ledger not written: {problem}: {target}", file=sys.stderr)
+            return 1
         if target.exists():
             print(f"ledger exists, left untouched: {target}", file=sys.stderr)
             return 1
         template = Path(__file__).resolve().parent.parent / "assets" / "ledger-template.md"
         table = "\n".join(
-            f"| {stem} | {features['guess']} | todo | | |"
+            f"| {table_cell(stem)} | {features['guess']} | todo | | |"
             for stem, _, _, features in found
         )
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(template.read_text(encoding="utf-8").replace("{{SCREENS}}", table), encoding="utf-8")
+        content = template.read_text(encoding="utf-8").replace("{{SCREENS}}", table)
+        # O_EXCL and O_NOFOLLOW: a repo under audit must not redirect this write through a symlink.
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+        try:
+            descriptor = os.open(target, flags, 0o644)
+        except OSError as error:
+            print(f"ledger not written: {error}", file=sys.stderr)
+            return 1
+        with os.fdopen(descriptor, "w", encoding="utf-8") as ledger:
+            ledger.write(content)
         print(f"ledger written: {target}", file=sys.stderr)
     return 0
 
