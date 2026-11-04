@@ -19,6 +19,21 @@
       "name": "handoff",
       "source": "./plugins/handoff",
       "description": "Write the prompt that carries a session's work into the next one, from hard state rather than recall."
+    },
+    {
+      "name": "oversight",
+      "source": "./plugins/oversight",
+      "description": "Multi-agent review of a Kotlin Multiplatform or Android repo: a read-only report, or an unattended pass that fixes findings and opens PRs."
+    },
+    {
+      "name": "release-planning",
+      "source": "./plugins/release-planning",
+      "description": "Prepare a release as tickets an unattended session can implement, with a runbook and launch prompt, then review how the run went."
+    },
+    {
+      "name": "cmp-adaptive-layout",
+      "source": "./plugins/cmp-adaptive-layout",
+      "description": "Make a Compose Multiplatform app adapt to phones, tablets, foldables and iPhone Duo, one screen at a time."
     }
   ]
 }

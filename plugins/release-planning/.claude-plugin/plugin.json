@@ -1,0 +1,18 @@
+{
+  "name": "release-planning",
+  "version": "0.1.0",
+  "description": "Prepare a release as tickets an unattended session can implement, with a runbook and launch prompt, then review how the run went.",
+  "author": {
+    "name": "Martin Váňa"
+  },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/release-planning",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "release",
+    "planning",
+    "tickets",
+    "autonomous",
+    "retro"
+  ]
+}

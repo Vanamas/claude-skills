@@ -1,0 +1,33 @@
+# Copy into the repo or a scratch folder, set appId and tags, keep one launchApp block per branch of
+# the app. Run it with scripts/tour.sh, which sets OUT and fills in __ORIENTATION__.
+# Reach Compose by testTag with `id:`. On Android the root must set testTagsAsResourceId.
+appId: TODO.your.app
+---
+# Orientation does not survive launchApp: repeat setOrientation after every launchApp.
+- launchApp: {stopApp: true, clearState: false}
+- setOrientation: __ORIENTATION__
+- extendedWaitUntil: {visible: {id: "TODO_first_screen_tag"}, timeout: 30000}
+- takeScreenshot: ${OUT}/01_home
+
+# After a tap, wait for a tag of the next screen. waitForAnimationToEnd can catch the previous one.
+- tapOn: {id: "TODO_tab_tag"}
+- extendedWaitUntil: {visible: {id: "TODO_next_screen_tag"}, timeout: 15000}
+- takeScreenshot: ${OUT}/02_list
+
+# The end of a list shows what a FAB or a bar covers. No centerElement here: a last row cannot centre,
+# and that failed once. Add it only when you tap the element next, because stopping at the first visible
+# pixel can leave it under the gesture bar. In a low window, wait on a tag near the top, not a lower one.
+- scrollUntilVisible: {element: {id: "TODO_last_row_tag"}, direction: DOWN, timeout: 8000, optional: true}
+- takeScreenshot: ${OUT}/03_list_end
+
+# A form twice, the second time with the keyboard up. Start from a fresh launch afterwards:
+# hideKeyboard did not close the iOS keyboard.
+- launchApp: {stopApp: true, clearState: false}
+- setOrientation: __ORIENTATION__
+- tapOn: {id: "TODO_form_entry_tag"}
+- extendedWaitUntil: {visible: {id: "TODO_field_tag"}, timeout: 15000}
+- takeScreenshot: ${OUT}/04_form
+- tapOn: {id: "TODO_field_tag"}
+- inputText: "Sample"
+- waitForAnimationToEnd: {timeout: 2000}
+- takeScreenshot: ${OUT}/05_form_keyboard

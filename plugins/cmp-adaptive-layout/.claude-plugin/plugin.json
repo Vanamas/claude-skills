@@ -1,0 +1,18 @@
+{
+  "name": "cmp-adaptive-layout",
+  "version": "0.1.0",
+  "description": "Make a Compose Multiplatform app adapt to phones, tablets, foldables and iPhone Duo, one screen at a time.",
+  "author": {
+    "name": "Martin Váňa"
+  },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/cmp-adaptive-layout",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "compose-multiplatform",
+    "kmp",
+    "adaptive",
+    "tablet",
+    "foldable"
+  ]
+}
