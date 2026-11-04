@@ -1,0 +1,17 @@
+{
+  "name": "handoff",
+  "version": "0.1.0",
+  "description": "Write the prompt that carries a session's work into the next one, from hard state rather than recall.",
+  "author": {
+    "name": "Martin Váňa"
+  },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/handoff",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "handoff",
+    "session",
+    "context",
+    "git"
+  ]
+}

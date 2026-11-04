@@ -1,0 +1,10 @@
+{
+  "name": "context-diet",
+  "version": "0.1.0",
+  "description": "Shrink what every Claude Code session loads at start: measure, scope rules, merge duplicates, set plugins per repo and prune memory, applying only what you approve.",
+  "author": { "name": "Martin Váňa" },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/context-diet",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": ["context", "tokens", "claude-md", "memory", "plugins"]
+}

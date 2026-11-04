@@ -1,0 +1,24 @@
+{
+  "name": "vanamas",
+  "description": "Claude Code skills by Martin Váňa. Install only the ones you need.",
+  "owner": {
+    "name": "Martin Váňa"
+  },
+  "plugins": [
+    {
+      "name": "context-diet",
+      "source": "./plugins/context-diet",
+      "description": "Shrink what every Claude Code session loads at start."
+    },
+    {
+      "name": "test-review",
+      "source": "./plugins/test-review",
+      "description": "Decide whether each Kotlin, Android or KMP test earns its CI time, for a diff or a whole suite."
+    },
+    {
+      "name": "handoff",
+      "source": "./plugins/handoff",
+      "description": "Write the prompt that carries a session's work into the next one, from hard state rather than recall."
+    }
+  ]
+}

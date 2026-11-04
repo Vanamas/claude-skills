@@ -1,0 +1,18 @@
+{
+  "name": "test-review",
+  "version": "0.1.0",
+  "description": "Decide whether each Kotlin, Android or KMP test earns its CI time, for a diff or a whole suite.",
+  "author": {
+    "name": "Martin Váňa"
+  },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/test-review",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "kotlin",
+    "android",
+    "kmp",
+    "ci"
+  ]
+}
