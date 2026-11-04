@@ -86,5 +86,5 @@ Shortcuts:
 ```markdown
 To create plans from this report, run:
 
-`/oversight --plans-from={{run_id}}`
+Run this skill with `--plans-from={{run_id}}`.
 ```
