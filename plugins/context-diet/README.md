@@ -3,6 +3,12 @@
 Makes a fresh Claude Code session start lighter without losing a rule that carries a decision. It
 reports first, changes only what you approve, and backs up whatever it changes outside git.
 
+## When to use it
+
+Use it when a fresh session already burns a large share of the context, when instructions have grown over months, or when plugins and rules
+written for one project load in all of them. It isn't about the fewest tokens: the aim is that what loads every turn earns its place. Rules that
+record an owner decision, an invariant the code doesn't show or a lesson from an incident stay, even when they're long.
+
 ## What it does
 
 1. **Measures** what loads at start, per repo, with a read-only script.
@@ -14,6 +20,18 @@ reports first, changes only what you approve, and backs up whatever it changes o
 6. **Verifies:** it measures again and reports before and after.
 
 It works on one repo or on all of them.
+
+Everything goes into one report first, with the expected saving per change, each marked **personal** or **shared**. You can pick only some parts.
+Changes to shared files go through a small branch and your repo's review process, since they change what teammates' sessions load. Files outside git
+get backed up first.
+
+| It is | It belongs in |
+|---|---|
+| A fact needed in every session | `CLAUDE.md`, short |
+| About one area of the code | A rule with `paths:`, or that subdirectory's `CLAUDE.md` |
+| A long procedure used now and then | A skill |
+| Something that must always happen | A hook or a setting |
+| A note for maintainers | An HTML comment, or a doc nothing loads |
 
 Sample output of the measuring script:
 
