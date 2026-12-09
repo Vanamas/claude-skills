@@ -1,8 +1,9 @@
 # oversight
 
-Two skills that review a Kotlin Multiplatform or native Android repo with a panel of specialist agents.
-They share the panel, the finding format and the rotation file in `docs/oversight/`, and keep separate
-state, so they can run side by side.
+Two skills that review a Kotlin Multiplatform or native Android repo with a panel of specialist agents,
+and a third that turns a repo's state into a roadmap and works through it with you. The two review skills
+share the panel, the finding format and the rotation file in `docs/oversight/`, and keep separate state,
+so they can run side by side.
 
 | | `oversight` | `autonomous-oversight` |
 |---|---|---|
@@ -11,7 +12,8 @@ state, so they can run side by side.
 | Asks you | At the end, which findings to plan | Nothing between start and report |
 | Use it when | You want an honest look at a repo | You trust the findings and want them fixed |
 
-Start with `oversight`. Before the first real autonomous run, use `--dry-run`.
+Start with `oversight`. Before the first real autonomous run, use `--dry-run`. To have the next move
+decided for you and carried out step by step with your approval, use [`autopilot`](#autopilot).
 
 A finding is an agent's reading of the code, not a confirmed bug. On a large scope expect some false
 positives, and check a few findings in the code before you judge the report as a whole.
@@ -172,9 +174,57 @@ Chat and the report follow your language. PR bodies, issues and plans follow the
 branch names stay in English. Its state is in `docs/oversight/autonomous-state.json`, its reports end in
 `-autonomous.md`, and its branches are named `oversight/<date>-<slug>`.
 
+## autopilot
+
+Run `/oversight:autopilot`, or ask what to work on next, for a roadmap, or to continue the roadmap. It acts
+as a tech lead across sessions: it decides the next move for the whole codebase, executes the steps you
+approve, and keeps a wiki in `docs/` so the next session continues instead of re-analysing.
+
+It isn't for work you have already scoped, such as a bug fix, a named migration or a single feature. For a
+one-off audit with no execution, use `oversight`.
+
+### How it works
+
+Each invocation is one cycle.
+
+1. **First run.** It asks once to create `docs/log.md` and `docs/roadmap.md`. If your `CLAUDE.md` forbids new
+   docs, it offers a one-time exception or `docs/claude/`; declined, it works from memory and says what that
+   costs. It then writes a health report: build and tests, dependencies, code quality, structure, docs, repo
+   hygiene and security, delegating to `oversight` on a Kotlin Multiplatform or Android repo. The top three
+   moves become the first proposal.
+2. **Orient.** Later runs start from the wiki, not from scratch.
+3. **Propose.** Always the same shape: what it will do this cycle (one to five items), what it won't touch, the
+   skills and agents it will use, the verification commands, the roadmap change and the risk.
+4. **Wait.** Nothing starts without your explicit approval, even after "just go".
+5. **Execute.** Small, reversible steps. After each change it runs the verification plan, and every "works"
+   names the command and its output. On a failure it stops, finds the cause and logs a `blocked` entry.
+6. **Log.** A log entry, updated roadmap statuses, and an offer to commit if code changed.
+
+### What it never does
+
+Inside an approved cycle it reads, runs read-only commands, makes the approved changes and trivial fixes that
+block them, and edits the wiki. Everything else waits for your approval:
+
+- dependencies, the DB schema or a public API
+- build, CI or release config, secrets or signing
+- any git write, destructive commands, or files outside the project
+- work outside the proposal; new ideas go to the roadmap
+
+It never deletes roadmap items and never leaves a dirty tree unmentioned. Your and the repo's instructions
+override it.
+
+### What it writes
+
+| Path | Contents |
+|---|---|
+| `docs/log.md` | Append-only log of cycles, fixes and blocks, with each health report's metrics |
+| `docs/roadmap.md` | Items under P0, P1 and P2 with a status; an existing roadmap keeps its format |
+| `docs/health.md` | The current health snapshot, overwritten; a refresh is proposed when it is older than two weeks |
+
 ## Requires
 
-- **Both:** Python 3 and git, on a Kotlin Multiplatform or Android repo.
+- **All three:** git. **`oversight` and `autonomous-oversight`:** Python 3, on a Kotlin Multiplatform or Android repo.
+- **`autopilot`:** any stack; the project's build and test tools for the verification plan.
 - **`autonomous-oversight`:** the project's build and test tools and a suite that passes, since verification
   relies on it. `gh` for PRs and issues: without it the run leaves local branches and puts issues in the
   report. Mode D can't run without it. An emulator or simulator is needed only for UI checks.
