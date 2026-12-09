@@ -26,6 +26,9 @@ FIRST
   say so right away and postpone the tickets that need it to the end — don't work
   around gates.
 - `df -h /`: below 25 GB clean up your own worktrees, below 15 GB stop and say so.
+- The self-hosted CI runner (if any) is online (`gh api repos/{owner}/{repo}/actions/runners`); offline → say
+  so right away, otherwise CI on the PRs sits in the queue and is cancelled after 24 h.
+- Repo where a merge deploys: after each batch of merges compare the running revision's commit with the base head.
 
 LOOP — while there is anything to take:
 1. CANDIDATES: milestone tickets labelled auto-ok, then needs-decision (decision-PR),
@@ -48,12 +51,16 @@ LOOP — while there is anything to take:
    review command if that isn't installed (+ /security-review for auth, payments, user data).
    The reviewer reads `gh pr diff`; `gh pr checkout` only in its own isolation: "worktree",
    never in your checkout. Findings: <fix in the same PR via SendMessage to the implementer |
-   record in the PR as known and file a ticket>. A review-fix round takes a slot like a new
-   ticket. After review remove the worktree (the branch stays on origin).
+   record in the PR as known and file a ticket>. The PR stays draft until the review fixes and
+   the device pass are done; then `gh pr ready` — only ready PRs go into the merge order. A
+   review-fix round takes a slot like a new ticket. After review remove the worktree (the branch
+   stays on origin).
 6. RECORD: a comment on the ticket — PR, gates with counts, what is left for a manual test.
    State lives in the tracker, not in your memory: after an interruption it can be resumed from there.
 7. DEVICES<, if allowed>: device verification is a separate pass after each wave. Postpone
-   it while load average exceeds the core count, and don't skip it silently.
+   it while load average exceeds <threshold from the runbook, measured at planning time>
+   (read uptime right before every install, boot, UI test and xcodebuild, not once),
+   and don't skip it silently; record any deviation in the tracker.
    Hardware the automation lacks is a manual test.
 
 HARD BOUNDARIES: never merge, push to <base>, force-push, --no-verify; never
@@ -62,9 +69,11 @@ except an exception named in the specific ticket; never anything outside the tic
 a new ticket labelled needs-decision).
 MACHINE SAFETY: no defaults write on the global domain, no ./gradlew --stop or killing
 other processes, at most <MAX_PARALLEL> builds at once — every agent that runs Gradle counts
-(implementer, review fix, reviewer), shut simulators down after tests<, physical devices
-only: …><, every install*/connected* task and adb install only with ANDROID_SERIAL set
-to one named device>.
+(implementer, review fix, reviewer), shut simulators down after tests, scratchpad files
+with the ticket/PR number in the name, evidence to
+~/.claude/release-evidence/<repo>-<version>/<wave>/ (not /tmp, the scratchpad or build/)<,
+physical devices only: …><, every install*/connected* task and adb install only with
+ANDROID_SERIAL set to one named device>.
 
 END:
 - A comment on #<tracking>: table ticket → PR → shape → base → gates (counts) →

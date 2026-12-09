@@ -1,0 +1,21 @@
+{
+  "name": "ticket",
+  "version": "0.1.0",
+  "description": "Take one ticket from intake to a reviewed, verified change ready for a PR, stopping only for decisions and the go to ship.",
+  "author": {
+    "name": "Martin Váňa"
+  },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/ticket",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "ticket",
+    "issue",
+    "tdd",
+    "code-review",
+    "pull-request",
+    "linear",
+    "github",
+    "gitea"
+  ]
+}

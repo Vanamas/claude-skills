@@ -87,13 +87,13 @@ what index links it, `Refs #N`), and a boundary "no production code".
 
 ## Readiness checklist
 
-Walk this for every `auto-ok` ticket before Phase 6. If any line fails, fix the
+Walk this for every `auto-ok` ticket before filing. If any line fails, fix the
 brief or change the shape — `needs-decision` is a legitimate outcome, a vague
 `auto-ok` is not.
 
 - [ ] No open question anywhere in the body. Words like "maybe", "consider",
-      "optionally", "TBD", "?" (or their equivalents in the repo's language) in
-      instructions are open questions in disguise.
+      "possibly", "TBD", "?" (or their equivalents in the repo's language, e.g. Czech
+      "možná", "zvážit", "případně") in instructions are open questions in disguise.
 - [ ] Every path and symbol exists at `origin/<base>` (check_plan.py verifies paths).
 - [ ] "What the code does today" is verified, with file:line.
 - [ ] Every product decision is stated with the owner's name and date; Claude's own
@@ -105,6 +105,9 @@ brief or change the shape — `needs-decision` is a legitimate outcome, a vague
 - [ ] Hardware the automation lacks (physical TV, real iPad with two windows) has a
       manual test in "Done when".
 - [ ] Platform coverage matches the repo rule (e.g. Android *and* iOS).
+- [ ] A date- or time-bound feature names its debug clock switch (both platforms) in
+      "Done when"; nothing asks anyone to change a device's clock.
+- [ ] A ticket gated on an owner's manual step offers a variant that doesn't depend on its result.
 - [ ] `files:` is filled — an empty list hides collisions.
 - [ ] `Depends on:` line present (with "—" if none).
 - [ ] Size is S or M. An L `auto-ok` is a spec in disguise — split it or make it `epic`.

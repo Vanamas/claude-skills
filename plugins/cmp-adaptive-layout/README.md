@@ -43,6 +43,7 @@ One change that every screen then relies on, taking only what the audit showed i
 | Per-pane insets | Each pane handles the safe-area side it touches; a real bug on Duo and on Android cutouts |
 | Split ratio | Two panes split by window width, with no device checks |
 | Content margins | Single-column screens stop stretching |
+| Test windows | One shared wide and one low test window, instead of a copy per test file |
 | Previews | Annotations for every window, so you can check a screen in the IDE |
 | Ledger | A record of every screen that lets a later session continue |
 
@@ -67,6 +68,9 @@ The checks go in this order. The first three catch nearly everything and need no
 | Android with a landscape cutout | The same per-pane bug as Duo |
 
 Screens also get dark mode, font scale, right-to-left where the repo ships it, and a check that state survives rotation.
+
+Once every screen is done, one sweep over the whole diff moves repeated code into the foundation, deletes the old
+breakpoint constants nothing reads any more, and reruns every test lane.
 
 ### 4. Release
 

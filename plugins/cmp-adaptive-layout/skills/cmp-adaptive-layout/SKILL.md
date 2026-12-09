@@ -49,14 +49,15 @@ If the working tree has uncommitted edits in a screen you would touch, say so an
 
 One change, before any screen. `references/foundation.md` has the code. Take only the parts the audit and your reading showed are missing.
 
-- **One size-class authority.** Every layout decision reads it. Thresholds elsewhere are debt to list, not to fix now.
+- **One size-class authority.** Every layout decision reads it. Thresholds elsewhere are debt to list, not to fix now. The numbers live in the authority itself: public breakpoint constants beside it are a second authority that screens keep importing. Only the shell reads the window; a screen beside a rail or pane reads its own container, or it picks a wide layout in a narrow slot. A window read derives the class (`derivedStateOf`), so its caller recomposes when the class changes and not on every resized pixel.
 - **Shell state.** Bar and rail in separate branches rebuild everything below them on rotation. This is foundation, and it comes first.
 - **Prerequisites.** Launch screen, UIScene lifecycle, four iPad orientations. Do not delete `UIRequiresFullScreen` on your own; ask.
 - **Inset rules.** The Scaffold handles the normal case. Surfaces outside a Scaffold use `safeDrawing` or `systemBars`, not `navigationBars`.
 - **Per-pane insets.** In a two-pane layout each pane consumes the safe-area side it does not touch. This is a real bug on Duo and on Android phones with a landscape cutout.
 - **Split ratio.** Two panes split by window width: equal in the narrow band, where foldable hinges sit in the middle, list narrower on large tablets. No device check and no bridge.
-- **Content margin helper.** One tested function so single-column screens stop stretching. A repo that caps width its own way, such as `widthIn(max)`, keeps its way. If the screens you picked do not need a margin, skip it and write the choice under Decisions in the ledger.
-- **Previews.** Copy `assets/AdaptivePreviews.kt` into the shared UI module, so the owner can check any screen in the IDE without building for a device. Each module with previews needs `ui-tooling` on its runtime classpath, or they compile and fail to render. See `references/verification.md`.
+- **Content margin helper.** One tested function so single-column screens stop stretching. A repo that caps width its own way, such as `widthIn(max)`, keeps its way. If the screens you picked do not need a margin, skip it and write the choice under Decisions in the ledger. Decide once whether the cap includes the gutter, and give the helper one meaning: a helper that returns gutter plus margin makes every screen with its own gutter subtract it again. A scrolling column gets its own helper that puts the scroll outside the cap; otherwise that modifier order is copied into every reading screen.
+- **Test window.** One shared wrapper for "a window wider than the caps" (half density doubles the test window in dp on every host) and one for a low window, in the test-support module before the first screen test. Written per test file, they are eight copies by the end.
+- **Previews.** Copy `assets/AdaptivePreviews.kt` into the shared UI module, so the owner can check any screen in the IDE without building for a device. Take only what this pass will use: without Duo work, leave out the Duo annotation and guide frame (unused code a review removes), and name the file after the one annotation that remains if the repo's lint wants file and declaration to match. Each module with previews needs `ui-tooling` on its runtime classpath, or they compile and fail to render. See `references/verification.md`.
 - **Ledger.** `audit.py <repo> --write-ledger docs/adaptive-ledger.md`, then correct the archetypes by hand. It is what lets a later session continue.
 
 **Fold awareness beyond the split ratio is a product decision, so ask the owner.** A fold through content is not a defect by Apple's guidance for continuous content, and the fold is hidden in the flat pose. The default is to leave single-pane screens alone. The options and their cost are in `references/foundation.md`.
@@ -77,6 +78,16 @@ Before you pick a screen, walk the whole app once on a low window and a tablet (
 One screen per change, even when the next one looks identical. The exception is one defect with one fix repeated on several screens, such as a FAB clearance, which reads better as a single commit. The reviewer has to be able to look at one before and one after. If a recipe would change a screen's content or hierarchy rather than its arrangement, that is a design decision: name it, propose one answer, wait.
 
 When a session ends, the ledger says where to continue. Write what nothing verified under "Open risks".
+
+### Sweep before the PR
+
+The loop looks at one screen at a time, so what repeats across screens shows only at the end. Once no row is `todo`, read the whole diff once:
+
+- The same modifier chain, margin arithmetic or test setup in three screens belongs in the foundation. Move it there before review does.
+- Grep the old breakpoint and max-width constants and the library call the authority replaced. Shared components (a filter bar, a toolbar) are not ledger rows and keep a raw threshold the loop never visited. With no reader left, delete the constants and drop the dependency.
+- Parameters the migration added with a default every caller overrides become required.
+- An eager scrolling column replaced by a lazy list or grid now disposes off-screen items: check for state held in `remember` inside them, and that the margin still scrolls like on the other screens.
+- Rerun every lane after the sweep. It moves shared code, so the earlier green runs no longer cover it.
 
 ## 4. Release
 

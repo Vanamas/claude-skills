@@ -1,6 +1,6 @@
 ---
 name: oversight
-description: "Read-only multi-agent review of a Kotlin Multiplatform or native Android project: audit, daily review, health check, \"zkontroluj projekt\", \"co bych mohl zlepšit\", feature ideas. Detects the stack, sizes the specialist panel to the scope, writes a markdown report without staging it, then plans for the findings the user picks. Never edits, stages or commits. Not for: executing a backlog; auditing docs or .claude setup; fixing and opening PRs (autonomous-oversight). A repo-local *-oversight skill wins."
+description: "Read-only multi-agent review of a Kotlin Multiplatform or native Android project: audit, daily review, health check, \"zkontroluj projekt\", \"co bych mohl zlepšit\", feature ideas. Detects the stack, sizes the specialist panel to the scope, writes a markdown report without staging it, then plans for the findings the user picks. Never edits, stages or commits. Not for: executing a backlog (autopilot); auditing docs or .claude setup; fixing and opening PRs (autonomous-oversight). A repo-local *-oversight skill wins."
 ---
 
 # oversight

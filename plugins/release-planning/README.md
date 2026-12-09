@@ -69,12 +69,16 @@ Only what an agent must not guess, typically:
 ## What you get
 
 - **Tickets** in your tracker, each with context, decisions with name and date, what to do, boundaries, and
-  done-when criteria, including a test that must fail against the old code.
+  done-when criteria, including a test that must fail against the old code, and the files it expects to touch, so
+  the run can see collisions. Filing is safe to re-run: an interrupted run updates its comments instead of
+  doubling them.
 - **A tracking ticket** with the merge order and predicted conflicts, your manual steps, what a merge deploys, the
   skill's own decisions for review, and what's not in this release.
 - **A runbook** in the repo, so the contract can be reviewed and reused, plus one docs PR that must be merged before
-  launch.
+  launch. It keeps PRs free of open questions (choices made conservatively are listed as defaults taken) and ends
+  with a regression pass of the whole release candidate.
 - **A launch prompt** for an orchestrator that doesn't write code itself, with hard limits and machine-safety rules.
+  A PR stays draft until its review fixes and device pass are in, so only ready PRs reach the merge order.
   The prompt describes the guard rails and doesn't grant them: autonomy starts only when you send its final sentence.
 
 The skill follows your repo's git rules. If a human must review first, it stages by explicit path and stops.
@@ -90,7 +94,7 @@ lessons for your approval. A plugin update overwrites the plugin's own files, so
 
 ## Where the rules come from
 
-[`lessons.md`](skills/release-planning/references/lessons.md) lists 31 failures from real runs with the step that now prevents
+[`lessons.md`](skills/release-planning/references/lessons.md) lists 55 failures from real runs with the step that now prevents
 each. For example, one Gradle install landed a debug build on someone's own phone, parallel builds exhausted memory, a contract
 said deploys were manual while every merge deployed, and one run made a health-related call on its own.
 

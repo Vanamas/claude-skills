@@ -1,7 +1,7 @@
 {
   "name": "oversight",
-  "version": "0.1.0",
-  "description": "Multi-agent review of a Kotlin Multiplatform or Android repo: a read-only report, or an unattended pass that fixes findings and opens PRs.",
+  "version": "0.2.0",
+  "description": "Multi-agent review of a Kotlin Multiplatform or Android repo: a read-only report, an unattended pass that fixes findings and opens PRs, or a roadmap executed step by step with your approval.",
   "author": {
     "name": "Martin Váňa"
   },
@@ -13,6 +13,8 @@
     "kotlin",
     "android",
     "kmp",
-    "maintenance"
+    "maintenance",
+    "roadmap",
+    "autopilot"
   ]
 }
