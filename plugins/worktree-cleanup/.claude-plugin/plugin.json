@@ -1,0 +1,17 @@
+{
+  "name": "worktree-cleanup",
+  "version": "0.1.0",
+  "description": "Find git worktrees whose work has landed, report them by size and age, and move the ones you pick to the Trash after re-checking each.",
+  "author": {
+    "name": "Martin Váňa"
+  },
+  "homepage": "https://github.com/Vanamas/claude-skills/tree/main/plugins/worktree-cleanup",
+  "repository": "https://github.com/Vanamas/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "worktree",
+    "cleanup",
+    "disk-space"
+  ]
+}
