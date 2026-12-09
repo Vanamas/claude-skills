@@ -4,7 +4,11 @@
 - New briefs (`existing: null`) become issues with title, labels and milestone;
   `{{KEY}}` in bodies is replaced by `#N` once KEY has a number.
 - Briefs with `existing: N` get labels + milestone added and the body posted as a
-  comment ("<version> prep"); the original issue body is left alone.
+  comment ("<version> prep"); the original issue body is left alone. A prep comment
+  already posted by an earlier, interrupted run is updated in place, not posted twice.
+- Every body and prep comment gets a `## Files (planned, for collisions)` section
+  built from `files:` (before the `Depends on:` line), because the run reads only
+  the issue, never the front matter.
 - `shape: human` briefs are skipped — they belong in the tracking ticket.
 - Numbers are recorded in `<tickets_dir>/_numbers.json`, so a re-run after a
   partial failure continues instead of filing duplicates.
@@ -43,6 +47,21 @@ def substitute(body: str, numbers: dict[str, int]) -> str:
     return KEY_REF.sub(lambda m: f"#{numbers[m.group(1)]}" if m.group(1) in numbers else m.group(0), body)
 
 
+def with_files(brief) -> str:
+    """The brief's body plus its `files:` list. The run reads only the issue, never the front matter,
+    so without this section its collision check had nothing to read (lesson 36)."""
+    if not brief.files or "## Files" in brief.body:
+        return brief.body
+    lines = "\n".join(f"- `{f.lstrip('+')}`" + (" (new)" if f.startswith("+") else "") for f in brief.files)
+    body = brief.body.rstrip()
+    tail = ""
+    # keep the parsed "Depends on:" line last
+    idx = body.rfind("\nDepends on:")
+    if idx != -1:
+        body, tail = body[:idx], body[idx:]
+    return f"{body}\n\n## Files (planned, for collisions)\n{lines}\n{tail}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tickets_dir", type=Path)
@@ -71,11 +90,24 @@ def main() -> int:
         if b.shape == "human":
             print(f"skip {b.key} (human — goes to the tracking ticket)")
             continue
-        body = substitute(b.body, numbers)
+        body = substitute(with_files(b), numbers)
         label_args = [x for lab in b.labels for x in ("--label", lab)]
         if b.existing:
             gh(["issue", "edit", str(b.existing), "--repo", args.repo, "--milestone", args.milestone, *(
                 x for lab in b.labels for x in ("--add-label", lab))], args.dry_run)
+            # Idempotent re-run: a prep comment posted by an earlier, interrupted run is updated in place, never
+            # posted twice (lesson 43: a 504 mid-run, the re-run doubled 33 prep comments).
+            prior = "" if args.dry_run else gh(
+                ["api", f"repos/{args.repo}/issues/{b.existing}/comments", "--paginate", "-q",
+                 f'[.[] | select(.body | startswith("## {heading}\\n"))] | last | .id // empty'], False)
+            if prior:
+                cid = int(prior.split()[-1])
+                gh(["api", "-X", "PATCH", f"repos/{args.repo}/issues/comments/{cid}", "-F", "body=@-"],
+                   False, body=f"## {heading}\n\n{body}")
+                comments[b.existing] = (cid, b)
+                touched.append(b.existing)
+                print(f"{b.key} → #{b.existing} (prep comment already there, updated)")
+                continue
             url = gh(["issue", "comment", str(b.existing), "--repo", args.repo, "--body-file", "-"],
                      args.dry_run, body=f"## {heading}\n\n{body}")
             if not args.dry_run and "#issuecomment-" in url:
@@ -107,7 +139,7 @@ def main() -> int:
     for n in touched:
         if n not in by_num:
             continue
-        fixed = substitute(by_num[n].body, numbers)
+        fixed = substitute(with_files(by_num[n]), numbers)
         current = gh(["issue", "view", str(n), "--repo", args.repo, "--json", "body", "-q", ".body"], False)
         if "{{" in current and "{{" not in fixed:
             gh(["issue", "edit", str(n), "--repo", args.repo, "--body-file", "-"], False, body=fixed)
@@ -115,7 +147,7 @@ def main() -> int:
     # Prep comments on existing issues carry forward references too (an earlier run had three that
     # named keys filed after them). Patch the comment we posted, never anyone else's.
     for n, (cid, brief) in comments.items():
-        fixed = f"## {heading}\n\n{substitute(brief.body, numbers)}"
+        fixed = f"## {heading}\n\n{substitute(with_files(brief), numbers)}"
         current = gh(["api", f"repos/{args.repo}/issues/comments/{cid}", "-q", ".body"], False)
         if "{{" in current and "{{" not in fixed:
             gh(["api", "-X", "PATCH", f"repos/{args.repo}/issues/comments/{cid}", "-F", "body=@-"],

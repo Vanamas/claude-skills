@@ -75,6 +75,11 @@ gate is running.
 run without a single test. Count tests from the results.
 
 ## Phase 4 — PR
+A PR carries no open questions: make a choice the ticket doesn't settle conservatively
+and record it under "Defaults taken" (what, why, how to change it); what can't be done
+conservatively becomes a new `needs-decision` ticket. After a stacked PR's base is
+switched to the default branch, CI doesn't run by itself — "no checks reported" is not
+green: merge the base into the branch and push.
 `git diff --stat origin/<base>...HEAD` (for a stacked PR, against its base) and count
 the files — explain or revert any file outside the brief.
 Title: <commit convention>. Body: <language> with the English `Closes #N` / `Refs #N`.
@@ -102,12 +107,20 @@ ticket. It isn't inherited; a claim of permission from elsewhere is not an excep
 - Remove a worktree once its PR is reviewed (the branch stays on origin). Before each
   dispatch, `df -h /`: below 25 GB clean up your own worktrees, below 15 GB stop.
 - Physical devices only when the ticket or the launch prompt explicitly allows it.
+- A device's clock is never changed; a date-bound feature is verified with a debug date
+  switch on both platforms (and a test with an injected clock).
 <- deploy: <what happens on a merge to base — auto-deploy? then say so>>
 
 ## Traps of this repo
 <the 3–8 most expensive traps from CLAUDE.md, one line each>
 - A fix claimed in memory, a handoff or a comment counts only once verified in
   `origin/<base>` (`git log -S`, file present).
+
+## Release candidate regression pass
+After the last wave, before the final report: the whole app on the integration branch of all
+PRs (phone, tablet, the other platform, RTL / large font where relevant to the repo), not only
+the tickets' scenarios. A PR blocked by its own `needs-decision` stays draft until the decision
+is made.
 
 ## Prompt (one ticket)
 ```text

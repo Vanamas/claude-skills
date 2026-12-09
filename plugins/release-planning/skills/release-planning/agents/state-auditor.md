@@ -10,6 +10,7 @@ that the planned work lands safely — not a general code review. Read-only.
   net, a known-flaky gate, a module boundary the ticket would have to cross. A
   missing safety net on a hot area is a candidate that should land *before* the
   feature (note it in `wiring`).
+- **Read the whole ticket.** A ticket's brief is often a later "<version> prep" comment, not the body — read comments (`gh issue view <n> --comments`) before calling a ticket thin or stale.
 - **Stale tickets.** A ticket describing code that no longer exists, or already
   implemented (grep for it). Report as `kind: ops`, `shape: human`,
   `title: "Close #N — already done in <sha/PR>"` or "Rewrite #N — `<path>` gone".

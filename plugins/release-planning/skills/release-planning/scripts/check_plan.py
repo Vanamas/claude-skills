@@ -17,7 +17,9 @@ Usage:
   check_plan.py <tickets_dir> [--repo .] [--ref origin/HEAD] [--open-question-word WORD ...]
 
 Open-question wording is matched against English hedge words; for briefs written in
-another language, add that language's hedges with --open-question-word (repeatable).
+another language, add that language's hedges with --open-question-word (repeatable),
+e.g. for Czech: --open-question-word možná --open-question-word zvážit --open-question-word případně
+(maybe / consider / possibly).
 
 A `files:` entry starting with `+` is a file the ticket creates; it is not checked
 for existence but still counts for collisions.

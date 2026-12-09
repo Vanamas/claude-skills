@@ -29,7 +29,7 @@ gh issue list --state closed --search "closed:>=<date>" --limit 100 --json numbe
 gh pr list --state open --json number,title,headRefName,baseRefName,files
 gh api repos/{owner}/{repo}/milestones?state=all
 
-# write (after the Phase 6 confirmation)
+# write (after the batch confirmation)
 gh api repos/{owner}/{repo}/milestones -f title="<version>" -f description="<theme>"
 gh label create auto-ok --color 0E8A16 --description "Brief complete, the autonomous run may implement it" 2>/dev/null || true
 gh label create needs-decision --color D93F0B --description "Decision missing; the run prepares options, not code" 2>/dev/null || true
